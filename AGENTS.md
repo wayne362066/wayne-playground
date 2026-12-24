@@ -1,50 +1,34 @@
-# Wayne's Playground Codex 入口
+# Wayne's Playground 工作入口
 
-這是 repo 根目錄的常駐規則與路由器。長篇流程在 `docs/codex/`，只在下列觸發條件成立時讀取；`docs/codex/archive/`、備份與歷史資料不是指示來源，除非正在做回復或審查。
+本檔適用整個 repo。專案共用 Laravel 12 後端與 Vue 3／Vite 前端。治理任務限獲准文件，額外的業務、架構、CI 或部署變更需另獲授權。
 
-## 適用範圍與目前狀態
+## 開始工作
 
-- 本檔適用整個 repo；先確認實際全域／專案指示與目標子目錄規則，不把過往「沒有其他指示檔」當永久事實。遇到載入來源或作用範圍不明時，依實際環境與官方文件查證。
-- 本專案是 Laravel 12／PHP backend 加 Vue 3／Vite frontend 的 modular monolith。除非使用者明確要求，治理任務不改業務程式碼、不擴大到正式 CI/CD、微服務、Kubernetes 或部署。
-- 保留使用者既有變更。任何刪除、覆蓋、重建資料、`migrate-fresh`、`docker compose down -v` 或其他不可逆操作，都要先確認精確目標與回復方式；未明確授權就停止並詢問。
+1. 確認工作目錄與 `git status --short --branch`。核對全域與專案實際載入的指示，用 `rg --files --hidden` 檢查目標路徑的 `AGENTS.override.md` 和 `AGENTS.md`。預設排除 `.git`、`backend/vendor`、`backend/storage`、`frontend/node_modules`、`frontend/dist`、二進位資產、備份及歷史報告。
+2. 寫清楚目標、範圍、禁止事項與可觀察的驗收條件。只讀調查或審查只回報發現。治理長報告須獲授權，寫到 `docs/codex/evidence/` 指定任務子目錄。保留既有變更，刪除、覆蓋、重建資料、`migrate-fresh`、`docker compose down -v` 等操作要確認精確目標、回復方式與明確授權。
+3. 對需求、權限、工具結果、Git 或審核有疑問時，先做一次可逆的針對性查證。仍不確定就停止改動，直接問使用者，說明已知、未知與影響。沉默不算批准。
 
-## 每次任務的最小流程
+## 按任務選讀
 
-1. 先確認工作目錄、`git status --short --branch`，並以 `rg --files` 查找適用的指示檔；掃描預設排除 `.git`、`backend/vendor`、`frontend/node_modules`、`frontend/dist`、`backend/storage` 與二進位資產。
-2. 判斷任務是治理／文件、後端、前端、跨層、研究或審查，讀取對應文件：
-   - 任務拆解、模型／subagent／失敗處理：`docs/codex/dispatch-playbook.md`
-   - 是否完成、升級、詢問、換路與最低驗證：`docs/codex/decision-rubric.md`
-   - 要派工時：`docs/codex/dispatch-templates.md`
-   - 功能實作、分支、推送審核與發佈：`docs/codex/git-review-release-protocol.md`
-   - 修改制度或回寫教訓時：`docs/codex/maintenance-protocol.md`；歷史教訓按需讀 `docs/codex/lessons.md`
-   - 本 repo harness 證據：`docs/codex/harness-diagnosis.md`
-   - 收尾交接：`docs/codex/future-session-letter.md`
-3. 先寫清楚目標、範圍、禁止事項、完成條件，再執行；不因「順手」修改未授權的業務或流程。
-4. 工具命令失敗時記錄命令、exit code、錯誤與分類。權限／暫時問題只調整條件後重試一次；同策略第二次失敗必須換路。等待逾時不等於任務失敗，依調度守則處理。推理／架構誤判要取得第二意見或在授權能力內升級，不得原樣重試。
-5. 完成只能以證據宣稱：必要驗證全部通過，列出實際變更、命令／人工步驟與結果、未驗證／阻塞項。未執行、失敗、相關 skip 或不等價替代驗證不得寫成通過；「已有結果」不是完成。
+| 觸發時機 | 先讀的文件或章節 |
+| --- | --- |
+| 選驗證、判斷完成、失敗、詢問或升級 | [判斷與最低驗證](docs/codex/decision-rubric.md)。產品改動另查 [專案說明](README.md) 與受影響的 [後端](backend/README.md) 或 [前端](frontend/README.md) |
+| 功能寫入前，或準備分支、commit、推送、合併、發佈 | [Git 協議](docs/codex/git-review-release-protocol.md) 的對應段落。功能另讀驗證表 |
+| 拆解、選模型、等待或取得第二意見 | [調度守則](docs/codex/dispatch-playbook.md)。實際派工或送審才取 [對應模板](docs/codex/dispatch-templates.md) |
+| 修改指示、制度或教訓 | 先讀 [維護協議](docs/codex/maintenance-protocol.md)。核心決策修改須派不繼承原對話的 agent 或交由獨立新對話按 [獨立審查](docs/codex/adversarial-review-prompt.md) 執行，最多兩輪修正 |
 
-## 功能、推送、發佈與不確定性 gate
+只有查歷史或交接時才讀 [診斷](docs/codex/harness-diagnosis.md)、[教訓](docs/codex/lessons.md)、[交接信](docs/codex/future-session-letter.md) 的相關段落。`docs/codex/archive/`、`docs/codex/evidence/` 與備份不用作現行指示。
 
-- 生效邊界：自使用者確認本次規則後，對 Codex 後續新建的功能分支、一般 commit、push、`develop` 合併與發佈動作適用；既有分支與 commit 不回溯改名、重寫或判定為不合規。本次治理文件同步本身不視為功能實作。
-- 每個功能必須在獨立分支實作；新分支預設使用 `<type>/<english-kebab-case-summary>`，例如 `feat/tarot-reading`、`fix/lottery-prize-amount`、`docs/git-governance`。開始改功能程式碼前確認基底、工作區與分支，不直接在 `main`、`master`、`develop` 或共用／發佈分支實作，也不在同一分支混入第二個功能。
-- Codex 建立的一般 commit 訊息必須使用 `<type>(<scope>):<中文摘要>`，例如 `feat(ui):頁面更改`；`type`、`scope`、英文分支簡述或摘要不確定時先查既有歷史，仍不確定就詢問使用者。
-- 每一次 `git push` 都要先提供分支、remote／ref、完整 commit SHA、diff 摘要、測試結果與風險給使用者審核。只有使用者明確批准該 SHA 與目標後才能推送一次；SHA、目標或參數改變就重新送審。
-- 使用者明確確認功能 SHA 審核完成後，Codex 的自主合併目標只能是 `develop`；合併後若要 push `develop`，仍要以新的 SHA 逐次送審。合併策略或 conflict 解法不明時停止詢問。
-- `main` 是正式分支，只能由使用者親自把 `develop` 合併進去；Codex 不執行任何功能分支／`develop` 到 `main` 的 merge 或 push。push 批准不等於發佈批准，tag／release、共享或 production 部署、套件發布仍須另行明確批准。
-- 對需求、範圍、Git 狀態、工具結果、權限、審核或發佈有任何不確定時，先做一次可逆的針對性查證；仍不確定就停止會改變狀態的動作並直接詢問使用者，不得猜測、編造或把沉默視為批准。
+## Git 權限
 
-## 掃描與 context 邊界
+- 每功能從使用者確認的 `develop` 基底開獨立分支，如 `feat/tarot-reading`、`fix/lottery-prize-amount`。禁止在 `main`、`master`、`develop` 或共用分支實作功能。純治理不算功能，也不混入功能分支。
+- 新分支採 `<type>/<english-kebab-case-summary>`。一般 commit 採 `<type>(<scope>):<中文摘要>`，如 `feat(ui):頁面更改`。舊歷史不回溯改寫。分類或命名先查歷史，仍有疑問就問。
+- 每次 `git push` 前列本地分支、remote、目標 ref、完整 SHA、差異摘要、驗證與風險。使用者明確批准該次推送後才可執行一次。SHA、目標或參數改變就重新送審。
+- 使用者明確確認確切功能 SHA 審核完成後，只能自主合併到本地 `develop`。策略不明或有衝突就問。合併後重驗，推送 `develop` 要以新 SHA 另行送審。
+- `develop` 到正式 `main` 只由使用者親自合併。Codex 不合併或推送到 `main`。tag、release、共享／正式部署及套件發布另需使用者明確批准。
 
-- 優先用 `rg`；只讀與決策直接相關的檔案。不要把依賴、編譯輸出、圖片或完整長 log 帶回主 context。
-- 已授權的治理／報告長產物落在 `docs/codex/evidence/` 的明確任務子目錄；只讀任務或功能分支不因此自行新增治理檔，先回傳摘要或候選教訓。
-- 不把工具清單、模型名稱、effort、connector、CI 或權限寫成已存在能力，除非本 session 已探測或工具回應明確確認。
+## 驗證與收尾
 
-## 完成與檔案安全
-
-- 新增或修改檔案後立即 read-back；確認檔案存在、引用路徑存在、沒有未替換的模板標記或虛構命令。
-- 有 Git 基線時跑 `git diff --check`；沒有基線時用 `git status --short`、目標檔案 read-back 與針對性 `rg` 檢查。驗證矩陣以 `docs/codex/decision-rubric.md` 為準。
-- 修改既有指示／治理檔前先查 Git 基線。乾淨的已追蹤檔保留修改前 commit 與本輪 diff；有既有修改或未追蹤檔，依維護協議先保存可回復副本與適用差異。備份不覆蓋、不使用現行指示檔名、不放在日常載入位置。
-
-## 路由器驗證
-
-文字／路徑修正只 read-back 變更文件與受影響引用；核心決策修改才依 `docs/codex/maintenance-protocol.md` 完整讀取入口與直接引用的現行制度、執行 fresh-context 對抗審查（最多兩輪修正）。無執行能力就留下 `docs/codex/adversarial-review-prompt.md` 並標獨立審查未完成。規則掃描排除 archive／備份／evidence，只在查證時讀指定歷史資料；不要遞迴載入整個引用圖。
+- 修改治理檔前保存 Git 基線。原有未提交變更或未追蹤檔先依維護協議備份。逐檔修改後立即回讀並核對引用。有 Git 基線跑 `git diff --check`，另核對暫存區與新檔。
+- 記錄失敗命令、exit code、錯誤與原因。暫時或權限問題調整條件後只重試一次，同策略失敗兩次必須換路。推理誤判立即升級或取第二意見。等待逾時不算執行失敗。
+- 必要驗證全通過才能宣稱完成。回報實際變更、命令或人工步驟、結果與未驗證項。相關跳過、未執行或不等價替代都保留限制。只依本次可查證的工具、模型、權限與結果作判斷。

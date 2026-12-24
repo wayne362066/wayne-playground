@@ -1,44 +1,24 @@
-# 給未來 Session 的信
+# 給下一個對話的信
 
-日期：2026-09-10
+2026-12-24。這是交接紀錄，不是常駐指示。從專案內開新對話，先核對當次載入的 [入口](../../AGENTS.md) 與分支，依任務選讀。無法確認入口時明確請模型先讀它。新對話不用帶舊聊天或整份文件集。這次由兩個獨立對話走查，兩輪修正與驗證界線見 [本輪紀錄](evidence/2026-12-24-governance-review/report.md)。上次紀錄只供[歷史查證](evidence/2026-09-10-governance-review/report.md)。
 
-這個 repo 已有制度入口；2026-09-10 修正可觀察的執行缺口，沒有重建整套制度。當日基線、能力、測試與審查進度集中在 [治理校正證據](evidence/2026-09-10-governance-review/report.md)，不是所有 session 的能力保證。
+## 最容易誤判的三件事
 
-## 三件使用者未提出，但現在最重要的事
+1. **建置有兩種含義。** [Makefile](../../Makefile) 的 `make build` 建 PHP 映像。要驗 Vue，在 `frontend/` 用 `npm run build`。另有 [後端資產設定](../../backend/package.json)，別只憑檔名選工作目錄。
+2. **測試全綠也可能漏掉這次改的行為。** 先看 [測試防護](../../backend/tests/TestCase.php) 和 [欄位註解案例](../../backend/tests/Feature/MigrationColumnCommentTest.php)。隔離是有意的，不要為了驗 PostgreSQL 就拿掉防護。看跳過的項目是否正好是驗收目標。
+3. **前端顯示與 API 授權要各驗一次。** [前端路由](../../frontend/src/core/router/index.js) 看權限控制導覽，[後端路由](../../backend/routes/api.php) 才能直接驗允許與拒絕。對戰按鈕可見不能證明訪客請求或重連流程正確。
 
-1. Git 現在有 `develop...origin/develop` 與可用 commit 基線。所有功能必須從使用者確認的 `develop` 基底建立符合 `<type>/<english-kebab-case-summary>` 的獨立分支；Codex 一般 commit 使用 `<type>(<scope>):<中文摘要>`；每次 push 都以精確 SHA／remote／ref 重新送審。功能審核完成後 Codex 最多只能自主合併至 `develop`，合併後的 `develop` push 仍要重新送審；正式 `main` 只由使用者親自合併。push、審核或整合批准都不等於發佈批准。
-2. `make test` 與 host `cd backend && php artisan test` 都必須強制使用 SQLite `:memory:`，並由 `backend/tests/TestCase.php` 在 migration 前驗證實際設定；它們都不代表 PostgreSQL／Redis 整合通過。需要跑相關驗證時才查 Docker／依賴狀態；不沿用舊結果，也不為純文件任務強制重跑產品測試。
-3. repo 沒有 CI、root lint/type-check/format 或統一跨 backend/frontend 驗證入口；不要把本次治理文件完成誤解成專案工程驗證已完善。若要補入口，先由使用者決定是否擴大到 Makefile／CI，並另立任務。
+## 最早的退化訊號
 
-## 最可能的退化方式、早期訊號與預防法
+| 看見什麼 | 下個動作 |
+| --- | --- |
+| 修一個錯字也要讀完整套制度與歷史 | 回入口只取維護協議和驗證表相關段落，查該檔與受影響的引用 |
+| 「已完成」沒有行為證據，或測試失敗只寫「待推送」 | 分列任務驗收、Git 實況與未驗證項。批准只看本次明確授權 |
+| 工具名稱從舊報告抄回指示，或等待兩次就重派 | 核對當次工具說明、終態與事前總時限。無結果不要算成失敗或成功 |
+| 單次錯誤變成每個對話都要讀的規則 | 先記可重現證據與適用邊界，按 [維護協議](maintenance-protocol.md) 決定是否提案 |
 
-| 退化 | 早期訊號 | 預防 |
-| --- | --- | --- |
-| `AGENTS.md` 變成長手冊 | line count 持續增加、每個任務都被要求讀所有 docs、路由重複 | 只保留常駐規則；長內容移到按需文件；每次改核心規則先做引用與篇幅檢查 |
-| 虛假 green | 回報只有「完成」沒有命令／exit code；只跑一層測試；把替代測試寫成整合通過 | 使用 rubric 的狀態定義；將通過／失敗／未驗證分欄；強制列出未解風險 |
-| 無限派工／驗證迴圈 | 同一失敗命令第三次重試、把等待逾時當失敗重派、沒有總執行上限 | 按 playbook 區分等待與失敗；固定回報；遵守輸出授權與最多兩輪對抗修正 |
-| 能力漂移 | 舊能力名稱被複製回常規；工具 schema 不接受文件參數 | 使用前查當前 schema；歷史清單留 evidence，不每次全面盤點 |
-| 規則被一次性事故污染 | 功能分支混入 lessons、為單次偏好增加常駐例外 | 先回報候選教訓，已授權治理工作才寫 `lessons.md`；有可泛化證據才提案升格 |
+## 未確認與下一步
 
-## 未確認的環境能力
-
-- 未由回應明示的主模型／effort、實際 agent 並行上限、寫入隔離與跨 session 保留時間。
-- 本次未重驗的 Docker 執行權限、Composer／gh、remote 認證與正式 pipeline；不把過往「找不到」或「被拒絕」當現況。
-- 下一 session 的 skill／plugin／connector 載入、登入與權限；manifest 只證明檔案存在。
-- repo 之外的持久化未在本輪驗收；後續必須以已落檔制度和可查證結果交接，不依賴舊 agent 還活著。
-
-## 已完成的補查
-
-- 同日修訂前 host backend 與 frontend build 通過，`laravel-echo` 已安裝；確切數量與命令見上方證據。產品內容變更後依 rubric 重驗，不能把這次結果當成新變更通過。
-- 同日修訂前 fresh-context reviewer 已成功回報 6 項 P2，主模型核對後納入修正。先前兩次 60 秒等待後關閉 agent，只證明未取得報告，不足以證明執行失敗。
-- 修訂後 fresh-context 審查已完成：reviewer 未發現有證據的 P1／P2，五個固定情境取得一致答案；機械檢查與差異可回復性檢查通過。範圍、命令與 reviewer 紀錄見上方證據，不外推所有模型可靠度。
-
-## 未完成事項、原因與下一步
-
-- 低成本模型的實際遵循率未驗證：已有 `adversarial-review-prompt.md` 的固定情境；使用者選定模型／effort 後可重做，保留實際答案，不從高階模型結果外推。
-- 統一跨 backend／frontend 驗證入口、frontend 自動化互動測試、PostgreSQL／Redis 隔離整合驗證仍不在本輪範圍；有需求再立明確任務，不削弱既有 SQLite 測試安全防護。
-- 本輪沒有修改業務程式碼；若未來治理規則要求業務改動，另開任務並依 backend／frontend／跨層最低驗證。
-
-## 明天開始的最短用法
-
-從 repo 開新 session，先確認載入 `AGENTS.md` 與 Git 狀態，再讀任務觸發的文件，可能不只一份：功能至少需 Git 協議與 rubric；派工才加 playbook／templates；改制度才加 maintenance。只在使用前查相關工具能力。回報結論、檔案／行號、驗證、未解風險；查證後仍不確定就問，不把舊批准、舊測試或等待逾時當新證據。
+- 未實測較低成本模型的遵循率。選定實際模型後在獨立對話跑 [八題走查](adversarial-review-prompt.md)，保留原始回答與依據，逐題核對，不能外推其他模型。
+- 本輪限治理文件，未跑產品測試或實際發佈。下次產品變更再依 [判斷表](decision-rubric.md) 查依賴、實跑與記錄結果。統一驗證入口、前端互動自動化、隔離 PostgreSQL／Redis 整合如有需要另案決定。
+- 不假定下一次的模型、effort、並行上限、寫入隔離、工具登入、Docker 或遠端權限，也不假定先前代理仍可用。需要時查證，仍不確定就直接問。

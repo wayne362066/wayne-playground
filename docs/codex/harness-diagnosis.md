@@ -1,10 +1,20 @@
 # Harness 快速診斷
 
-初始診斷日期：2026-08-04；最近校正：2026-09-10。
+初始診斷日期：2026-08-04；最近校正日期為 2026-12-24。
 
 本檔是診斷與歷史證據，不是工具清單或日常指示。每節僅適用其標示日期；舊節中的「目前／本 session」不指讀者的新 session。
 
-## 2026-09-10：現有制度的三個主要缺口
+## 2026-12-24 治理文件複查
+
+下列行號以修訂前的 `397440600c20ce8174f2de7b31f42c2aec1baeb3` 為準。入口與九份文件共 1,008 行，以下只列本次可重現的風險。驗收看執行者做出的決定。
+
+| 優先級與問題 | 證據、成因與影響 | 修法與驗收 |
+| --- | --- | --- |
+| P1 錯誤完成 | `decision-rubric.md` 第 48 行把未批准一律寫成待推送，而 Git 協議第 84 行要求合併後測試失敗時阻塞。發佈清單第 101 行也可能把手動合併 main 誤讀為部署授權 | 分開回報任務驗收與 Git 事實。用「合併後 exit 1」及「手動合併但未批准部署」驗證都會停下 |
+| P2 任務失焦 | `dispatch-templates.md` 第 16 行的「主模型 review 後」容易混淆誰可審核功能。`adversarial-review-prompt.md` 第 39 行起直接給答案，無法觀察獨立判斷 | 明確區分主模型核對證據與使用者批准。只給審查者情境，要求從規則找出依據與禁止動作 |
+| P2 重複閱讀 | `dispatch-templates.md` 共 230 行，`dispatch-playbook.md` 第 91 行和 Git 協議各維護一份狀態清單。改一次規則需跨檔同步 | 每個決策保留一份詳規，模板引用其章節。從入口追蹤修錯字、功能實作、只讀審查各需哪些文件，檢查是否誤讀歷史或多餘模板 |
+
+## 2026-09-10 當時制度的三個主要缺口
 
 基線、工具回應、獨立審查與產品驗證見 [校正證據](evidence/2026-09-10-governance-review/report.md)。原入口與文件已存在；本輪修正的是既有制度的執行缺口，不再宣稱「尚無治理」。
 
@@ -32,7 +42,7 @@
 - 根目錄 `Makefile` 提供 Docker／migration／seed／test／queue 操作；當時 `test` 是 `docker compose exec` 的 backend 入口。2026-09-10 回查該基線 Makefile 後校正：當時已有 root `build`，用途為 Docker image build；缺少的是統一前端 build、lint、type-check 或 format 驗證入口，不是完全沒有 build target。
 - README 的測試段落只有 `make test`，新增模組流程才額外提到 `cd frontend && npm run build`；兩者沒有被一個可重複的整合檢查串起來。
 - 已觀察到 `backend/vendor/`、`frontend/node_modules/`、`frontend/dist/` 與二進位 `frontend/src/assets/hero.png` 在工作區；若掃描或 diff 未排除生成物，結果容易失真。
-- 2026-08-04 實跑結果顯示執行條件重要：`make test` 因 Docker socket `operation not permitted` 失敗；主機 `cd backend && php artisan test` 通過 54 tests、1 skipped、1140 assertions，但不能替代 Compose／PostgreSQL／Redis 整合測試。`cd frontend && npm run build` 因 `package.json` 宣告的 `laravel-echo` 尚未出現在現有 `node_modules` 而失敗；這是依賴安裝狀態未就緒的 build 阻塞，不足以判定 frontend 原始碼錯誤。
+- 2026-08-04 實跑結果顯示執行條件重要：`make test` 因 Docker socket `operation not permitted` 失敗；主機 `cd backend && php artisan test` 通過 54 tests、1 skipped、1140 assertions，但不能替代 Compose／PostgreSQL／Redis 整合測試。`cd frontend && npm run build` 因 `frontend/package.json` 宣告的 `laravel-echo` 尚未出現在現有 `node_modules` 而失敗；這是依賴安裝狀態未就緒的 build 阻塞，不足以判定 frontend 原始碼錯誤。
 
 ### 原因
 
